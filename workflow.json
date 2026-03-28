@@ -1,0 +1,255 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "6ec41ab1-9a40-4a6f-aaa5-51201b951c18",
+              "leftValue": "={{ $json.followers }}",
+              "rightValue": 100,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "99739077-c504-4370-b237-3de765d9f5c0",
+              "leftValue": "={{ $json.public_repos }}",
+              "rightValue": 50,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        160,
+        464
+      ],
+      "id": "56f83d68-5e69-442f-b313-dfbae44a569e",
+      "name": "Filter1"
+    },
+    {
+      "parameters": {
+        "amount": 1
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        400,
+        464
+      ],
+      "id": "b743dc65-09bf-4e0b-b2af-d9b702abfc6d",
+      "name": "Wait1",
+      "webhookId": "ea9d411f-202a-4a96-bd44-06b182ad4543"
+    },
+    {
+      "parameters": {
+        "url": "https://api.github.com/repos/n8n-io/n8n/stargazers",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github.v3+json"
+            },
+            {
+              "name": "User-Agent",
+              "value": "lead-sniper"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -352,
+        464
+      ],
+      "id": "b13d6d65-41d6-443c-ad24-a69d12bf69ff",
+      "name": "GitHub_List1",
+      "credentials": {
+        "githubApi": {
+          "id": "cWXtpwrC0fxTeEPW",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.github.com/users/{{$json[\"login\"]}}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github.v3+json"
+            },
+            {
+              "name": "User-Agent",
+              "value": "n8n"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -96,
+        464
+      ],
+      "id": "2247c267-9f7a-4ab8-99de-86058648c1e8",
+      "name": "GitHub_Enrichment1",
+      "credentials": {
+        "githubApi": {
+          "id": "cWXtpwrC0fxTeEPW",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  const name = item.json.name || item.json.login;\n  const bio = item.json.bio || \"No bio\";\n  const company = item.json.company || \"Independent\";\n\n  item.json.pitch = `Reach out to ${name}, a developer at ${company}, who is actively contributing to open source and shows strong engagement.`;\n\n  return item;\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        464
+      ],
+      "id": "9c4f926e-415e-43e4-aeb9-cb6f49695c94",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "{{$env.DISCORD_WEBHOOK_URL}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ \nJSON.stringify({\n  \"content\": `🚀 High Value Lead\\n\\n👤 ${$json.name || $json.login}\\n🏢 ${$json.company || 'Independent'}\\n🧠 ${$json.bio || 'No bio available'}\\n🔥 ${$json.pitch}`\n}) \n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        864,
+        464
+      ],
+      "id": "e695241a-8267-47cf-9224-0b510e431ee0",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "path": "lead-sniper",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -576,
+        464
+      ],
+      "id": "dd7fae3d-1f7f-4d6e-9a79-7cc1be5df7e2",
+      "name": "Webhook1",
+      "webhookId": "eed8b53b-cd49-40a8-bd7c-7cd54efedd17"
+    }
+  ],
+  "connections": {
+    "Filter1": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GitHub_List1": {
+      "main": [
+        [
+          {
+            "node": "GitHub_Enrichment1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GitHub_Enrichment1": {
+      "main": [
+        [
+          {
+            "node": "Filter1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "GitHub_List1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3d8aaafe3aeccf65123cc18af3963dd40ee63c5b6c706c325adff9285b604067"
+  }
+}
