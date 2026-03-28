@@ -31,8 +31,8 @@ Lead Sniper is an automated workflow built using n8n that detects high-value Git
 
 ## Live Demo
 
-* App URL: https://lead-sniper.onrender.com
-* Webhook URL: https://lead-sniper.onrender.com/webhook/lead-sniper
+* App URL: https://lead-sniper-automation.onrender.com
+* Webhook URL: https://lead-sniper-automation.onrender.com/webhook/lead-sniper
 
 ---
 
